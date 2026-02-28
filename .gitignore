@@ -1,0 +1,11 @@
+.env
+node_modules/
+chroma/
+uploads/
+query.json
+rag.txt
+dist/
+build/
+.cache/
+.vscode/
+

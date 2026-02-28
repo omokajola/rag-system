@@ -1,0 +1,15 @@
+{
+  "type": "module",
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@huggingface/inference": "^4.13.13",
+    "axios": "^1.13.5",
+    "chromadb": "^3.3.1",
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "list": "^2.0.19",
+    "multer": "^2.0.2",
+    "node-fetch": "^3.3.2"
+  }
+}
