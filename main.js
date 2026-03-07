@@ -12,7 +12,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 app.use(express.json());
 
-// creation of a client
+//creation of a client
 const chroma = new ChromaClient({
   path: process.env.CHROMA_DB_HOST || "http://localhost:8000",
 });
@@ -22,7 +22,6 @@ const gemini = genAI.getGenerativeModel({
 });
 const collection = await chroma.getOrCreateCollection({ name: "documents" });
 const upload = multer({ dest: process.env.RAG_DATA_DIR || "uploads/" });
-
 
 function chunkText(
   text,
@@ -37,7 +36,7 @@ function chunkText(
   return chunks;
 }
 
-// getembedd
+//getembedd
 async function getEmbedding(text) {
   const response = await fetch(
     `https://router.huggingface.co/hf-inference/models/${process.env.EMBED_MODEL_NAME || "sentence-transformers/all-MiniLM-L6-v2"}/pipeline/feature-extraction`,
@@ -63,8 +62,6 @@ async function getEmbedding(text) {
   return Array.isArray(data[0]) ? data[0] : data;
 }
 
-
-
 // the health endpoint
 app.get("/health", (req, res) => {
   res.status(200).json({ status: "ok" });
@@ -84,7 +81,7 @@ app.post("/upload", upload.array("files"), async (req, res) => {
       console.log(`File: ${file.originalname} | Chunks: ${chunks.length}`);
 
       for (let i = 0; i < chunks.length; i++) {
-        console.log(`Embedding chunk ${i + 1}/${chunks.length}...`);
+        console.log(`Embedding chunk ${i + 1}/${chunks.length}`);
         const embedding = await getEmbedding(chunks[i]);
 
         await collection.add({
@@ -95,7 +92,7 @@ app.post("/upload", upload.array("files"), async (req, res) => {
       }
 
       totalChunks += chunks.length;
-      fs.unlinkSync(file.path); 
+      fs.unlinkSync(file.path);
     }
 
     res.json({ message: "Files processed and stored", chunks: totalChunks });
@@ -113,7 +110,6 @@ app.post("/chat", async (req, res) => {
 
     const queryEmbedding = await getEmbedding(query);
 
-  
     const results = await collection.query({
       queryEmbeddings: [queryEmbedding],
       nResults: 3,
@@ -141,7 +137,6 @@ Answer:`;
     res.status(500).json({ error: err.message });
   }
 });
-
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
